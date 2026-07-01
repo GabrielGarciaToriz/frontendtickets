@@ -1,0 +1,59 @@
+<div class="min-h-screen flex items-center justify-center p-4 bg-[#1C2228]">
+  <div class="w-full max-w-lg">
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      class="bg-[#151B21] border border-slate-700/60 rounded-2xl p-6 shadow-xl shadow-black/30"
+      novalidate
+    >
+      <div class="mb-6">
+        <p class="text-[#E08020] text-xs font-semibold uppercase tracking-widest mb-4">
+          Iniciar sesión
+        </p>
+        <div class="grid grid-cols-1">
+          <form-group
+            label="Correo electrónico"
+            controlId="correo"
+            placeholder="Correo electrónico"
+            icon="bi bi-person"
+            [control]="getControl('correo')"
+          />
+          <password-group
+            label="Contraseña"
+            controlId="password"
+            placeholder="********"
+            icon="bi bi-unlock2"
+            [control]="getControl('password')"
+          />
+        </div>
+      </div>
+      @if (error()) {
+        <div
+          class="mb-4 flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-lg px-3.5 py-3"
+        >
+          <i class="ti ti-alert-circle text-red-400 shrink-0"></i>
+          <p class="text-xs text-red-400">{{ error() }}</p>
+        </div>
+      }
+      <div class="flex flex-col sm:flex-row gap-3">
+        <submit-button
+          label="Registrarse"
+          type="button"
+          variant="secondary"
+          class="flex-1"
+          (clicked)="onCancel()"
+        >
+        </submit-button>
+        <submit-button
+          label="Iniciar sesión"
+          type="submit"
+          variant="primary"
+          class="flex-1"
+          [loading]="loading()"
+          [disabled]="loginForm.invalid"
+        >
+        </submit-button>
+      </div>
+    </form>
+  </div>
+</div>

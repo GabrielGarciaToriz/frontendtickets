@@ -1,0 +1,116 @@
+<div class="min-h-screen bg-[#1C2228] flex items-center justify-center p-4">
+  <div class="w-full max-w-lg">
+
+    <!-- Header -->
+    <div class="mb-8 flex items-center gap-3">
+      <div class="flex items-center justify-center w-10 h-10 rounded-lg
+                      bg-[#2E9E6B]/10 border border-[#2E9E6B]/30">
+        <span class="text-[#2E9E6B] text-sm font-bold font-mono">{{ '{' }}&lt;/&gt;{{ '}' }}</span>
+      </div>
+      <div>
+        <h1 class="text-white text-xl font-semibold tracking-tight">Mi Perfil</h1>
+        <p class="text-slate-400 text-xs mt-0.5">Actualiza tu información personal</p>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()"
+      class="bg-[#151B21] border border-slate-700/60 rounded-2xl p-6 shadow-xl shadow-black/30" novalidate>
+
+      <!-- Avatar preview reactivo -->
+      <div class="flex items-center gap-4 mb-8 pb-6 border-b border-slate-700/50">
+        <div class="relative w-16 h-16 rounded-full bg-[#2E9E6B]/10 border-2
+                        border-[#2E9E6B]/40 flex items-center justify-center
+                        flex-shrink-0 overflow-hidden">
+          <span class="text-[#2E9E6B] text-xl font-bold">{{ initials() }}</span>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#2E9E6B]/5 to-transparent"></div>
+        </div>
+        <div>
+          <p class="text-white text-sm font-medium">{{ fullName() || 'Tu nombre' }}</p>
+          <p class="text-slate-400 text-xs mt-0.5">
+            {{ emailValue() || 'correo@ejemplo.com' }}
+          </p>
+          <span class="inline-flex items-center gap-1.5 mt-1.5 px-2 py-0.5 rounded-full
+                           bg-[#2E9E6B]/10 border border-[#2E9E6B]/30 text-[#2E9E6B] text-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2E9E6B] animate-pulse"></span>
+            Activo
+          </span>
+        </div>
+      </div>
+
+      <!-- Sección: Información Personal -->
+      <div class="mb-6">
+        <p class="text-[#E08020] text-xs font-semibold uppercase tracking-widest mb-4">
+          Información Personal
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form-group label="Nombre" controlId="nombre" placeholder="Gabriel" icon="bi bi-person" [required]="true"
+            [control]="getControl('nombre')">
+          </form-group>
+          <form-group label="Apellido" controlId="apellido" placeholder="García" icon="bi bi-person"
+            [required]="true" [control]="getControl('apellido')">
+          </form-group>
+        </div>
+      </div>
+
+      <!-- Sección: Contacto -->
+      <div class="mb-6">
+        <p class="text-[#E08020] text-xs font-semibold uppercase tracking-widest mb-4">
+          Contacto
+        </p>
+        <div class="flex flex-col gap-4">
+          <form-group label="Correo electrónico" controlId="email" type="email" placeholder="gabo@gabtrax.dev"
+            icon="bi bi-envelope" [required]="true" [control]="getControl('email')">
+          </form-group>
+        </div>
+      </div>
+
+      <!-- Sección: Seguridad -->
+      <div class="mb-8">
+        <p class="text-[#E08020] text-xs font-semibold uppercase tracking-widest mb-4">
+          Seguridad
+        </p>
+        <div class="flex flex-col gap-4">
+          <form-group label="Contraseña actual" controlId="passwordActual" type="password" placeholder="••••••••"
+            icon="bi bi-lock" [control]="getControl('passwordActual')">
+          </form-group>
+          <form-group label="Nueva contraseña" controlId="passwordNueva" type="password" placeholder="••••••••"
+            icon="bi bi-shield-lock" [control]="getControl('passwordNueva')">
+          </form-group>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent mb-6"></div>
+
+      <!-- Feedback de éxito -->
+      @if (saved()) {
+      <div class="mb-4 flex items-center gap-2 px-4 py-3 rounded-lg
+                        bg-[#2E9E6B]/10 border border-[#2E9E6B]/30 text-[#2E9E6B] text-sm">
+        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0
+                     00-1.414-1.414L9 10.586 7.707 9.293a1 1 0
+                     00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        Perfil actualizado correctamente.
+      </div>
+      }
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <submit-button label="Iniciar sesión" type="button" variant="secondary" class="flex-1" (clicked)="onCancel()">
+        </submit-button>
+        <submit-button label="Guardar cambios" type="submit" variant="primary" class="flex-1" [loading]="loading()"
+          [disabled]="profileForm.invalid">
+        </submit-button>
+      </div>
+
+    </form>
+
+    <!-- Footer -->
+    <p class="text-center text-slate-600 text-xs mt-6 font-mono">
+      GabTraxTickets · <span class="text-[#2E9E6B]/60">{{ '{' }}&lt;/&gt;{{ '}' }}</span>
+    </p>
+
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="flex flex-col gap-1">
+      <label-text
+        [text]="label()"
+        [forId]="controlId()"
+        [required]="required()">
+      </label-text>
+
+      <input-field
+        [inputId]="controlId()"
+        [type]="type()"
+        [placeholder]="placeholder()"
+        [icon]="icon()"
+        [hasError]="hasError()"
+        [errorMessage]="errorMessage()"
+        [formControl]="control()">
+      </input-field>
+    </div>

@@ -1,0 +1,9 @@
+@if (usuarios$ | async; as usuarios) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 p-5">
+    @for (user of usuarios; track user.publicId) {
+      <card-user [user]="user" />
+    }
+  </div>
+} @else {
+  <p class="text-center text-gray-400 py-10">Cargando usuarios...</p>
+}
