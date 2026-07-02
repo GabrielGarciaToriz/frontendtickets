@@ -5,11 +5,14 @@ import { forkJoin } from 'rxjs';
 
 import { CatalogoService } from '../../../core/services/catalogo.service';
 import { TicketService } from '../../../core/services/ticket.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 import { InputField } from '../../atoms/input-field/input-field';
 import { SelectField, SelectOption } from '../../atoms/select-field/select-field';
 import { LabelText } from '../../atoms/label-text/label-text';
 import { SubmitButton } from '../../atoms/submit-button/submit-button';
+
+const ID_ESTADO_INICIAL = 1;
 
 @Component({
   selector: 'app-ticket-form',
@@ -18,19 +21,20 @@ import { SubmitButton } from '../../atoms/submit-button/submit-button';
   templateUrl: './ticket-form.html',
 })
 export class TicketForm implements OnInit {
-  private readonly fb             = inject(FormBuilder);
-  readonly router         = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  readonly router = inject(Router);
   private readonly catalogoService = inject(CatalogoService);
-  private readonly ticketService  = inject(TicketService);
+  private readonly ticketService = inject(TicketService);
+  private readonly authService = inject(AuthService);
 
-  loading      = signal(false);
+  loading = signal(false);
   cargandoCatalogos = signal(true);
 
-  opcionesPrioridad  = signal<SelectOption[]>([]);
-  opcionesCategoria  = signal<SelectOption[]>([]);
+  opcionesPrioridad = signal<SelectOption[]>([]);
+  opcionesCategoria = signal<SelectOption[]>([]);
 
   ticketForm = this.fb.group({
-    titulo:      ['', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]],
+    titulo: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]],
     descripcion: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
     idCategoria: ['', Validators.required],
     idPrioridad: ['', Validators.required],
@@ -39,14 +43,14 @@ export class TicketForm implements OnInit {
   ngOnInit(): void {
     forkJoin({
       prioridades: this.catalogoService.obtenerPrioridad(),
-      categorias:  this.catalogoService.obtenerCategoria(),
+      categorias: this.catalogoService.obtenerCategoria(),
     }).subscribe({
       next: ({ prioridades, categorias }) => {
         this.opcionesPrioridad.set(
-          prioridades.map((p) => ({ value: p.idPrioridad, label: p.prioridad }))
+          prioridades.map((p) => ({ value: p.idPrioridad, label: p.prioridad })),
         );
         this.opcionesCategoria.set(
-          categorias.map((c) => ({ value: c.idCategoria, label: c.categoria }))
+          categorias.map((c) => ({ value: c.idCategoria, label: c.categoria })),
         );
         this.cargandoCatalogos.set(false);
       },
@@ -62,9 +66,11 @@ export class TicketForm implements OnInit {
   mensajeError(campo: string): string {
     const control = this.ticketForm.get(campo);
     if (!control?.errors) return '';
-    if (control.errors['required'])   return 'Este campo es obligatorio';
-    if (control.errors['minlength'])  return `Mínimo ${control.errors['minlength'].requiredLength} caracteres`;
-    if (control.errors['maxlength'])  return `Máximo ${control.errors['maxlength'].requiredLength} caracteres`;
+    if (control.errors['required']) return 'Este campo es obligatorio';
+    if (control.errors['minlength'])
+      return `Mínimo ${control.errors['minlength'].requiredLength} caracteres`;
+    if (control.errors['maxlength'])
+      return `Máximo ${control.errors['maxlength'].requiredLength} caracteres`;
     return '';
   }
 
@@ -74,20 +80,29 @@ export class TicketForm implements OnInit {
       return;
     }
 
+    const idUsuario = this.authService.obtenerIdUsuario();
+    if (idUsuario == null) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
     this.loading.set(true);
     const { titulo, descripcion, idCategoria, idPrioridad } = this.ticketForm.value;
 
     const payload = {
       titulo,
       descripcion,
-      categoria:  { idCategoria: Number(idCategoria) },
-      prioridad:  { idPrioridad: Number(idPrioridad) },
+      idCategoria: Number(idCategoria),
+      idPrioridad: Number(idPrioridad),
+      idEstado: ID_ESTADO_INICIAL,
+      idUsuarioCreador: idUsuario,
     };
+    console.log(payload);
 
     this.ticketService.crearTicket(payload).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/tickets']);
+        this.router.navigate(['/me']);
       },
       error: () => this.loading.set(false),
     });

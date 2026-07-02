@@ -9,5 +9,6 @@ export const routes: Routes = [
   { path: 'ticket-form', canActivate: [authGuard], loadComponent: () => import('./shared/organisms/ticket-form/ticket-form').then(m => m.TicketForm) },
   { path: 'usuarios', canActivate: [authGuard], loadComponent: () => import('./shared/organisms/users-table/users-table').then(m => m.UsersTable) },
   { path: 'table',    canActivate: [authGuard], loadComponent: () => import('./shared/organisms/users-table/users-table').then(m => m.UsersTable) },
-  { path: '**',       redirectTo: 'login' },
+  { path: 'me', canActivate: [authGuard], loadComponent: () => import('./pages/user-page/user-page').then((m) => m.UserPage)},
+  { path: '**',       redirectTo: 'me' },
 ];

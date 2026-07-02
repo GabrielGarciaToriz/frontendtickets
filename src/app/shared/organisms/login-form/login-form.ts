@@ -55,7 +55,7 @@ export class LoginForm {
         this.router.navigate(['/tickets/asignados']);
         break;
       default:
-        this.router.navigate(['/tickets']);
+        this.router.navigate(['/me']);
     }
   }
 

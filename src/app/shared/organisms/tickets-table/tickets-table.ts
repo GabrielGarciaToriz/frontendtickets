@@ -11,12 +11,11 @@ import { Ticket } from '../../../core/models/ticket.model';
   templateUrl: './tickets-table.html',
 })
 export class TicketsTable {
-
   tickets$: Observable<CardTicketData[]>;
   constructor(private readonly ticketService: TicketService) {
-    this.tickets$ = this.ticketService.obtenerTickets().pipe(
-      map((tickets: Ticket[]) => tickets.map((t) => this.mapToCardTicket(t)))
-    );
+    this.tickets$ = this.ticketService
+      .obtenerTickets()
+      .pipe(map((tickets: Ticket[]) => tickets.map((t) => this.mapToCardTicket(t))));
   }
 
   private mapToCardTicket(ticket: Ticket): CardTicketData {
@@ -28,14 +27,15 @@ export class TicketsTable {
       categoria: ticket.categoria?.categoria ?? 'SIN CATEGORIA',
       estado: ticket.estadoTicket?.estado ?? 'SIN ESTADO',
       fechaCreacion: this.formatearFecha(ticket.fechaCreación),
-      usuarioCreador: `${ticket.usuarioCreador?.nombre ?? ''} ${ticket.usuarioCreador?.apellidoPaterno ?? ''}`.trim(),
-      usuarioAsignado: `${ticket.usuarioAsignado?.nombre ?? ''} ${ticket.usuarioAsignado?.apellidoPaterno ?? ''}`.trim(),
+      usuarioCreador:
+        `${ticket.usuarioCreador?.nombre ?? ''} ${ticket.usuarioCreador?.apellidoPaterno ?? ''}`.trim(),
+      usuarioAsignado:
+        `${ticket.usuarioAsignado?.nombre ?? ''} ${ticket.usuarioAsignado?.apellidoPaterno ?? ''}`.trim(),
       inicialesAsignado: this.obtenerIniciales(
         ticket.usuarioAsignado?.nombre,
-        ticket.usuarioAsignado?.apellidoPaterno
+        ticket.usuarioAsignado?.apellidoPaterno,
       ),
-
-    }
+    };
   }
   private obtenerIniciales(nombre?: string, apellido?: string): string {
     const n = nombre?.charAt(0) ?? '';
